@@ -1,25 +1,29 @@
-# Image-Color-Palette-Generator
-The Image Color Palette Generator is a web application that allows users to upload an image and extract a color palette from it.
+# Image color palette generator
 
+Upload a photo and see **10 representative colors** alongside the original image. Each swatch includes a hex code you can reuse in a design or a CSS stylesheet.
 
-The application displays the uploaded image and the extracted colors with their hex codes.
+[View the Python code](app.py) · [View the templates](templates/)
 
-Libraries and Frameworks Used:
+## From pixels to a palette
 
+1. **Upload.** Flask-WTF handles the form. Werkzeug normalizes the filename before the app saves the image in the local `uploads/` directory.
+2. **Represent each pixel.** Pillow converts the image to RGB. NumPy reshapes it into a table with one row per pixel and three columns for red, green and blue.
+3. **Group similar colors.** Scikit-learn's K-means algorithm groups the pixels into ten clusters. Each cluster center represents the average color of its group.
+4. **Display the result.** The app rounds the RGB values and formats them as hex codes. For example, `(32, 128, 192)` becomes `#2080c0`.
 
-    Flask: For setting up the web server, handling requests, and rendering HTML templates.
-    Werkzeug: For secure handling of file uploads.
-    WTForms and Flask-WTF: For creating and validating web forms, and handling file uploads.
-    Pillow: For image processing tasks like opening, resizing, and converting images.
-    NumPy: For converting images to numerical arrays for processing.
-    Scikit-learn: For applying the KMeans clustering algorithm to extract dominant colors.
-    Matplotlib.colors: For converting RGB color values to hex codes.
-    HTML/CSS: For creating and styling the web page.
-    Key Features
-    Image Upload: Users can upload image files (PNG, JPG, JPEG, GIF).
-    Color Extraction: Extracts up to 10 dominant colors using KMeans clustering and displays them with hex codes.
-    Dynamic Form Handling: Upload button is disabled until an image is selected, ensuring proper user interaction flow.
-    How It Works
-    Image Upload: The user uploads an image which is securely saved on the server.
-    Color Extraction: The image is processed to extract dominant colors which are then converted to hex codes.
-    Display Results: The uploaded image and the extracted colors are displayed on the webpage.
+## Run locally
+
+From the project directory, activate a Python virtual environment and run the following commands.
+
+```bash
+python -m pip install Flask Flask-WTF Pillow numpy scikit-learn
+python app.py
+```
+
+Open the local URL printed by Flask, choose a small JPG or PNG and select **Upload**. The app creates the upload directory on startup and keeps uploaded files there.
+
+## Limitations
+
+K-means processes every pixel, so larger images take longer. The cluster centers can vary between runs, and images with fewer than ten distinct colors may produce repeated swatches.
+
+This is a local development demo. Use sample images and keep the server local. The app uses Flask's debug mode and a development secret key.
